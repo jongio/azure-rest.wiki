@@ -1,5 +1,4 @@
-## Key Vault Get Secret
-
+<!-- --- title: Key Vault - Get Secret -->
 How to get a Key Vault Secret via the REST API
 
 ### Overview
@@ -24,7 +23,7 @@ Here are the steps you need to take to get your Azure environment prepared for K
 
 You can run the following in the Azure Cloud Shell or a local terminal.
 
-> You can find the entire script that you can copy and paste as a whole here: 
+> You can find the entire script that you can copy and paste as a whole [here](https://github.com/jonbgallant/azure-rest/blob/master/key-vault/azure-setup.sh). 
 
 1. **Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)**
     We will use the Azure CLI to create all of our required resources.
@@ -37,12 +36,12 @@ You can run the following in the Azure Cloud Shell or a local terminal.
     1. Copy and paste and execute in your terminal
     ```
     SUBSCRIPTION_ID=f9766876-e50b-436f-9ad3-5afb7bb8cf45
-    SERVICE_PRINCIPAL_NAME=azurekeyvaultapp6
-    SERVICE_PRINCIPAL_PASSWORD=keyvaultpassword
-    RESOURCE_GROUP=jongdemo6
+    SERVICE_PRINCIPAL_NAME=azurekeyvaultsp1
+    SERVICE_PRINCIPAL_PASSWORD=jongpassword
+    RESOURCE_GROUP=jongdemorg1
     RESOURCE_GROUP_LOCATION=westus
     RESOURCE=https://vault.azure.net
-    KEYVAULT_NAME=jongkeyvaultdemo6
+    KEYVAULT_NAME=jongkeyvaultdemo1
     KEYVAULT_SECRET_NAME=jongsecretname
     KEYVAULT_SECRET_VALUE=jongsecretvalue
     ```
@@ -51,13 +50,19 @@ You can run the following in the Azure Cloud Shell or a local terminal.
     `az login`
 1. **Set Active Subscription**
     If you have more than one subscription, you need to set the Active one to work with in this session.
+
     `az account set -s $SUBSCRIPTION_ID`
+
 1. **Set Tenant Id**
     Set the TENANT_ID variable which is needed to get the Bearer Token later.
+
     `TENANT_ID=$(az account show --query tenantId -otsv)`
+
 1. **Create Service Principal**
     You will use the Service Principal's AppId and Password to get your Oauth Bearer Token
+
     `az ad sp create-for-rbac -n $SERVICE_PRINCIPAL_NAME -p $SERVICE_PRINCIPAL_PASSWORD`
+
 1. **Get Service Principal AppId**
     This sets the SERVICE_PRINCIPAL_APP_ID variable that will be used as clientId later.
     `SERVICE_PRINCIPAL_APP_ID=$(az ad sp list --display-name $SERVICE_PRINCIPAL_NAME --query [0].appId -otsv)`
@@ -66,43 +71,68 @@ You can run the following in the Azure Cloud Shell or a local terminal.
     `az group create --name $RESOURCE_GROUP --location $RESOURCE_GROUP_LOCATION`
 1. **Create KeyVault**
     This creates the Key Vault that will hold the Secret
+
     `az keyvault create -n $KEYVAULT_NAME -g $RESOURCE_GROUP`
+
 1. **Get KeyVaule URI**
     This sets the KEYVAULT_URI that is need to build the REST API URI.
+
     `KEYVAULT_URI=$(az keyvault show -n $KEYVAULT_NAME --query properties.vaultUri -otsv)`
+
 1. **Create Secret**
     This creates a secret and gives it a value.
+
     `az keyvault secret set --name $KEYVAULT_SECRET_NAME --vault-name $KEYVAULT_NAME --value $KEYVAULT_SECRET_VALUE`
+
 1. **Give Service Principal Access to KeyVault**
     This gives the service principal access to the Key Vault with 'Get' secret permissions.
+
     `az keyvault set-policy --name $KEYVAULT_NAME --secret-permissions get --spn http://$SERVICE_PRINCIPAL_NAME`
+
 1. **Output Variables**
 
-    You will need the following when you execute this request in Postman.
+    Execute the following to see a properly formatted variable list that you can use in Postman.
 
     ```
     printf "\n\nclientId:$SERVICE_PRINCIPAL_APP_ID\nclientSecret:$SERVICE_PRINCIPAL_PASSWORD\ntenantId:$TENANT_ID\nsubscriptionId:$SUBSCRIPTION_ID\nvaultUri:$KEYVAULT_URI\nsecretName:$KEYVAULT_SECRET_NAME\napiVersion:2016-10-01\nresource:$RESOURCE\n\n"
     ```
 
+    You will see an output like the following:
+
+    ```
+    clientId:f39645b8-410f-4ee0-9ec4-e1c0eb37a2e1
+    clientSecret:jongpassword
+    tenantId:72f988bf-86f1-41af-91ab-2d7cd011db47
+    subscriptionId:f9766876-e50b-436f-9ad3-5afb7bb8cf45
+    vaultUri:https://jongkeyvaultdemo1.vault.azure.net/
+    secretName:jongsecretname
+    apiVersion:2016-10-01
+    resource:https://vault.azure.net
+    ```
+    
+    ![](KeyVault/Assets/key-vault-get-secret-response.png)
+
+
+    
     > Copy this to a safe place. You will need it later.
 
 ### Postman Setup
 1. Install [Postman](https://getpostman.com)
 1. Create a new Environment called Azure Key Vault
     1. Click 'Gear Icon -> Manage Environment'
-        ![](key-vault-create-env.png)
+        ![](KeyVault/Assets/key-vault-create-env.png)
     1. Click 'Add', Enter Azure Key Vault for name
-        ![](key-vault-create-env-name.png)
+        ![](KeyVault/Assets/key-vault-create-env-name.png)
 1. Copy Variables to Environment
     1. Click 'Bulk Edit'
     1. Copy Variable output from above:
-        ![](key-vault-create-env-variables.png)
+        ![](KeyVault/Assets/key-vault-create-env-variables.png)
     1. Click 'Add'
 1. Select Azure Key Vault Environment
     1. Click the Environment dropdown in the upper right and select Azure Key Vault
-        ![](key-vault-create-env-select.png)
+        ![](KeyVault/Assets/key-vault-create-env-select.png)
 1. Create a new Collection called Azure Key Vault
-    ![](key-vault-create-collection.png)
+    ![](KeyVault/Assets/key-vault-create-collection.png)
 1. Add Collection Pre-Request Script to get Bearer Token
 
     The following code will POST to the Azure Oauth/Token endpoint to get a Bearer Token and set in Postman global variable called 'bearerToken`, which you will use in your Authorization header when you make the Get Secret request.
@@ -111,7 +141,7 @@ You can run the following in the Azure Cloud Shell or a local terminal.
 
     <script src="https://gist.github.com/jonbgallant/28541ab8a12fb64dea25a4fd9fb46c2b.js"></script>
 
-    ![](key-vault-pre-request-script.png)
+    ![](KeyVault/Assets/key-vault-pre-request-script.png)
 1. Create a new Request called Get Secret with the following settings:
     ```
     GET /secrets/{{secretName}}/?api-version={{apiVersion}} HTTP/1.1
@@ -119,7 +149,7 @@ You can run the following in the Azure Cloud Shell or a local terminal.
     Authorization: Bearer {{bearerToken}}
     Content-Type: application/json
     ```
-    ![](key-vault-postman-get-secret.png)
+    ![](KeyVault/Assets/key-vault-postman-get-secret.png)
 
 
 1. Click "Send"
@@ -139,6 +169,6 @@ You can run the following in the Azure Cloud Shell or a local terminal.
         }
     }
     ```
-    ![](key-vault-get-secret-response.png)
+    ![](KeyVault/Assets/key-vault-get-secret-response.png)
 
 1. Use the Secret in your application.
