@@ -4,4 +4,4 @@
 # IoT
 
 # Key Vault
-* [Get Secret](KeyVault/Get-Secret)
+* [Get Secret](Get-Secret)
