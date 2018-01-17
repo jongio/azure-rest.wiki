@@ -1,4 +1,3 @@
-<!-- --- title: Key Vault - Get Secret -->
 How to get a Key Vault Secret via the REST API
 
 ### Overview
@@ -21,7 +20,7 @@ We will now create all those resources and then execute the Get Secret REST API 
 
 Here are the steps you need to take to get your Azure environment prepared for Key Vault and REST API access.  
 
-You can run the following in the Azure Cloud Shell or a local terminal.
+You can run the following in the [Azure Cloud Shell](https://azure.microsoft.com/en-us/features/cloud-shell/) or a local terminal.
 
 > You can find the entire script that you can copy and paste as a whole [here](https://github.com/jonbgallant/azure-rest/blob/master/key-vault/azure-setup.sh). 
 
@@ -46,45 +45,61 @@ You can run the following in the Azure Cloud Shell or a local terminal.
     KEYVAULT_SECRET_VALUE=jongsecretvalue
     ```
 1. **Login**
-    Authenticate with the Azure CLI    
+
+    Authenticate with the Azure CLI   
+
     `az login`
+
 1. **Set Active Subscription**
+
     If you have more than one subscription, you need to set the Active one to work with in this session.
 
     `az account set -s $SUBSCRIPTION_ID`
 
 1. **Set Tenant Id**
+
     Set the TENANT_ID variable which is needed to get the Bearer Token later.
 
     `TENANT_ID=$(az account show --query tenantId -otsv)`
 
 1. **Create Service Principal**
+
     You will use the Service Principal's AppId and Password to get your Oauth Bearer Token
 
     `az ad sp create-for-rbac -n $SERVICE_PRINCIPAL_NAME -p $SERVICE_PRINCIPAL_PASSWORD`
 
 1. **Get Service Principal AppId**
+
     This sets the SERVICE_PRINCIPAL_APP_ID variable that will be used as clientId later.
+
     `SERVICE_PRINCIPAL_APP_ID=$(az ad sp list --display-name $SERVICE_PRINCIPAL_NAME --query [0].appId -otsv)`
+
 1. **Create Resource Group**
+
     This creates the resource group that will contain the Key Vault.
+
     `az group create --name $RESOURCE_GROUP --location $RESOURCE_GROUP_LOCATION`
+
 1. **Create KeyVault**
+
     This creates the Key Vault that will hold the Secret
 
     `az keyvault create -n $KEYVAULT_NAME -g $RESOURCE_GROUP`
 
 1. **Get KeyVaule URI**
+
     This sets the KEYVAULT_URI that is need to build the REST API URI.
 
     `KEYVAULT_URI=$(az keyvault show -n $KEYVAULT_NAME --query properties.vaultUri -otsv)`
 
 1. **Create Secret**
+
     This creates a secret and gives it a value.
 
     `az keyvault secret set --name $KEYVAULT_SECRET_NAME --vault-name $KEYVAULT_NAME --value $KEYVAULT_SECRET_VALUE`
 
 1. **Give Service Principal Access to KeyVault**
+
     This gives the service principal access to the Key Vault with 'Get' secret permissions.
 
     `az keyvault set-policy --name $KEYVAULT_NAME --secret-permissions get --spn http://$SERVICE_PRINCIPAL_NAME`
@@ -109,8 +124,8 @@ You can run the following in the Azure Cloud Shell or a local terminal.
     apiVersion:2016-10-01
     resource:https://vault.azure.net
     ```
-    
-    ![](KeyVault/Assets/key-vault-get-secret-response.png)
+
+    ![](KeyVault/Assets/key-vault-postman-output.png)
 
 
     
@@ -118,31 +133,62 @@ You can run the following in the Azure Cloud Shell or a local terminal.
 
 ### Postman Setup
 1. Install [Postman](https://getpostman.com)
+
 1. Create a new Environment called Azure Key Vault
     1. Click 'Gear Icon -> Manage Environment'
+
         ![](KeyVault/Assets/key-vault-create-env.png)
+
     1. Click 'Add', Enter Azure Key Vault for name
+
         ![](KeyVault/Assets/key-vault-create-env-name.png)
+
 1. Copy Variables to Environment
     1. Click 'Bulk Edit'
     1. Copy Variable output from above:
+
         ![](KeyVault/Assets/key-vault-create-env-variables.png)
+
     1. Click 'Add'
 1. Select Azure Key Vault Environment
     1. Click the Environment dropdown in the upper right and select Azure Key Vault
+
         ![](KeyVault/Assets/key-vault-create-env-select.png)
+
 1. Create a new Collection called Azure Key Vault
+
     ![](KeyVault/Assets/key-vault-create-collection.png)
+
 1. Add Collection Pre-Request Script to get Bearer Token
 
     The following code will POST to the Azure Oauth/Token endpoint to get a Bearer Token and set in Postman global variable called 'bearerToken`, which you will use in your Authorization header when you make the Get Secret request.
 
     1. Right click on the Collection and select Edit and then copy and paste this code:
 
-    <script src="https://gist.github.com/jonbgallant/28541ab8a12fb64dea25a4fd9fb46c2b.js"></script>
+    ```    
+    pm.sendRequest({
+            url: 'https://login.microsoftonline.com/' + pm.environment.get("tenantId") + '/oauth2/token',
+            method: 'POST',
+            header: 'Content-Type: application/x-www-form-urlencoded',
+            body: {
+                mode: 'urlencoded',
+                urlencoded: [ 
+                    {key: "grant_type", value: "client_credentials", disabled: false},
+                    {key: "client_id", value: pm.environment.get("clientId"), disabled: false},
+                    {key: "client_secret", value: pm.environment.get("clientSecret"), disabled: false},
+                    {key: "resource", value: pm.environment.get("resource"), disabled: false}
+                ]
+            }
+        }, function (err, res) {
+            pm.globals.set("bearerToken", res.json().access_token);
+            console.log(pm.globals.get("bearerToken"));
+        });
+    ```
 
     ![](KeyVault/Assets/key-vault-pre-request-script.png)
+
 1. Create a new Request called Get Secret with the following settings:
+
     ```
     GET /secrets/{{secretName}}/?api-version={{apiVersion}} HTTP/1.1
     Host: {{vaultUri}}
@@ -171,4 +217,4 @@ You can run the following in the Azure Cloud Shell or a local terminal.
     ```
     ![](KeyVault/Assets/key-vault-get-secret-response.png)
 
-1. Use the Secret in your application.
+1. Use the Secret in your application by wrapping the REST calls above in your favorite language.
