@@ -14,7 +14,7 @@ You need the following Azure resources in place to use the Key Vault system.
 1. **Key Vault - Secret**: Contains a Secret Value
 1. **Key Vault - Policy**: Grants Secret Access Permission to Service Principal
 
-![](key-vault-design.png)
+![](/KeyVault/Assets/key-vault-design.png)
 
 We will now create all those resources and then execute the Get Secret REST API via Postman.
 
