@@ -10,7 +10,7 @@ You need the following Azure resources in place to use the Key Vault system.
 1. **Resource Group**: Contains a Key Vault
 1. **Key Vault**: Contains a Secret
 1. **Key Vault - Secret**: Contains a Secret Value
-1. **Key Vault - Policy**: Grants Secret Access Permission to Service Principal
+1. **Key Vault - Policy**: Grants 'Secret Get Permission' to Service Principal
 
 ![](KeyVault/Assets/key-vault-design.png)
 
