@@ -13,7 +13,7 @@ You need the following Azure resources in place to use the Key Vault system.
 
 ![](KeyVault/Assets/key-vault-design.png)
 
-## REST API Design
+## REST API Authorization
 
 The Azure Key Vault REST API authorizes users via a Bearer Token in the the Authorization header. 
 
