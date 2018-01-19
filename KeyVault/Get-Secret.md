@@ -217,7 +217,7 @@ You can run the following in the [Azure Cloud Shell](https://azure.microsoft.com
     ```
     ![](KeyVault/Assets/key-vault-postman-get-secret.png)
 
-
+1. Save that Request to the Azure Key Vault Collection
 1. Click "Send"
 1. View Secret Vault in Response
     ```
