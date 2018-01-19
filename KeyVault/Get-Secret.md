@@ -24,7 +24,7 @@ You can run the following in the [Azure Cloud Shell](https://azure.microsoft.com
 
 > You can find the entire script that you can copy and paste as a whole [here](https://github.com/jonbgallant/azure-rest/blob/master/key-vault/azure-setup.sh). 
 
-1. **Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)**
+1. **Open [Azure Cloud Shell](https://azure.microsoft.com/en-us/features/cloud-shell/) or Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)**
     We will use the Azure CLI to create all of our required resources.
 1. **Setup Variables**
 

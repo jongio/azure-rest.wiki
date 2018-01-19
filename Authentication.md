@@ -11,7 +11,7 @@
 - You use that Bearer Token on subsequent requests.
 
 ## Step-by-Step Instructions
-1. **Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)**
+1. **Open [Azure Cloud Shell](https://azure.microsoft.com/en-us/features/cloud-shell/) or Install [Azure CLI](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli?view=azure-cli-latest)**
 
 1. **Login**: Run the following command to login to the Azure CLI.
 
