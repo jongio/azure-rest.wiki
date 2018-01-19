@@ -1,7 +1,5 @@
 How to get a Key Vault Secret via the REST API
 
-### Overview
-
 ## Azure Design
 You need the following Azure resources in place to use the Key Vault system.
 
@@ -37,7 +35,7 @@ curl --request POST \
 
 We are now going to create all the Azure Resources we need, generate the Bearer Token and call the Get Secrets REST API with it.
 
-### Azure Resource Setup
+## Azure Resource Setup
 
 Here are the steps you need to take to get your Azure environment prepared for Key Vault and REST API access.  
 
@@ -152,7 +150,7 @@ You can run the following in the [Azure Cloud Shell](https://azure.microsoft.com
     
     > Copy this to a safe place. You will need it later.
 
-### Postman Setup
+## Postman Setup
 1. Install [Postman](https://getpostman.com)
 
 1. Create a new Environment called Azure Key Vault
